@@ -6,9 +6,9 @@
   <title>Threads OAuth Callback</title>
   <style>
     body { font-family: system-ui, sans-serif; background: #1a1a1a; color: #FFD700; text-align: center; padding: 40px 16px; }
-    code, pre { background: #111; color: #0f0; padding: 12px 16px; border-radius: 8px; display: block; word-break: break-all; text-align: left; max-width: 720px; margin: 16px auto; }
+    code, pre { background: #111; color: #0f0; padding: 12px 16px; border-radius: 8px; display: block; word-break: break-all; text-align: left; max-width: 720px; margin: 16px auto; font-size: 14px; }
     .ok { color: #0f0; } .err { color: #f66; } .muted { color: #aaa; }
-    button { background: #FFD700; color: #000; border: 0; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+    button { background: #FFD700; color: #000; border: 0; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; margin: 4px; }
   </style>
 </head>
 <body>
@@ -28,7 +28,6 @@
     const hint = document.getElementById('hint');
 
     if (code) {
-      // Meta sometimes appends #_ — strip hash fragment already not in search
       const clean = code.replace(/#_$/, '');
       status.textContent = '✅ Auth Complete — copy the code below and paste to the bot';
       status.className = 'ok';
@@ -43,8 +42,9 @@
       codeEl.style.display = 'block';
       codeEl.textContent = desc || error;
     } else {
-      status.textContent = 'Waiting for OAuth redirect (no code in URL)';
-      hint.textContent = 'Open the Threads authorize URL, then Meta will redirect here with ?code=...';
+      status.textContent = 'Callback endpoint ready';
+      status.className = 'ok';
+      hint.innerHTML = 'Meta 可將以下三個欄位都填呢個 URL：<br><code style="display:inline;padding:4px 8px">https://joegolflui.github.io/oauth-callback/</code>';
     }
 
     function copyCode() {
@@ -52,7 +52,6 @@
       navigator.clipboard.writeText(t).then(() => {
         copyBtn.textContent = 'Copied!';
       }).catch(() => {
-        // fallback
         const r = document.createRange();
         r.selectNode(codeEl);
         getSelection().removeAllRanges();
