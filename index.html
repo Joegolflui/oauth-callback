@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Threads OAuth Callback</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #1a1a1a; color: #FFD700; text-align: center; padding: 40px 16px; }
+    code, pre { background: #111; color: #0f0; padding: 12px 16px; border-radius: 8px; display: block; word-break: break-all; text-align: left; max-width: 720px; margin: 16px auto; }
+    .ok { color: #0f0; } .err { color: #f66; } .muted { color: #aaa; }
+    button { background: #FFD700; color: #000; border: 0; padding: 10px 18px; border-radius: 6px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <h1>Threads OAuth Callback</h1>
+  <div id="status" class="muted">Reading URL…</div>
+  <pre id="code" style="display:none"></pre>
+  <button id="copy" style="display:none" onclick="copyCode()">Copy Code</button>
+  <p class="muted" id="hint"></p>
+  <script>
+    const params = new URLSearchParams(location.search);
+    const code = params.get('code');
+    const error = params.get('error');
+    const desc = params.get('error_description') || '';
+    const status = document.getElementById('status');
+    const codeEl = document.getElementById('code');
+    const copyBtn = document.getElementById('copy');
+    const hint = document.getElementById('hint');
+
+    if (code) {
+      // Meta sometimes appends #_ — strip hash fragment already not in search
+      const clean = code.replace(/#_$/, '');
+      status.textContent = '✅ Auth Complete — copy the code below and paste to the bot';
+      status.className = 'ok';
+      codeEl.style.display = 'block';
+      codeEl.textContent = clean;
+      copyBtn.style.display = 'inline-block';
+      hint.textContent = 'Authorization code is single-use and expires quickly. Paste it to Grok/Hermes immediately.';
+      window.__oauthCode = clean;
+    } else if (error) {
+      status.textContent = '❌ Auth Error: ' + error;
+      status.className = 'err';
+      codeEl.style.display = 'block';
+      codeEl.textContent = desc || error;
+    } else {
+      status.textContent = 'Waiting for OAuth redirect (no code in URL)';
+      hint.textContent = 'Open the Threads authorize URL, then Meta will redirect here with ?code=...';
+    }
+
+    function copyCode() {
+      const t = window.__oauthCode || '';
+      navigator.clipboard.writeText(t).then(() => {
+        copyBtn.textContent = 'Copied!';
+      }).catch(() => {
+        // fallback
+        const r = document.createRange();
+        r.selectNode(codeEl);
+        getSelection().removeAllRanges();
+        getSelection().addRange(r);
+        document.execCommand('copy');
+        copyBtn.textContent = 'Selected — Ctrl+C';
+      });
+    }
+  </script>
+</body>
+</html>
